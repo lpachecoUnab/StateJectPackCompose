@@ -13,38 +13,34 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import co.edu.unab.statejetpackcompose.R
-import co.edu.unab.statejetpackcompose.logica.imagenDelDado
-import co.edu.unab.statejetpackcompose.logica.lanzarDado
+import androidx.lifecycle.viewmodel.compose.viewModel
 import co.edu.unab.statejetpackcompose.ui.componentes.BotonLanzar
 import co.edu.unab.statejetpackcompose.ui.componentes.ContadorLanzamientos
 import co.edu.unab.statejetpackcompose.ui.componentes.ImagenDado
 import co.edu.unab.statejetpackcompose.ui.theme.StateJetPackComposeTheme
+import co.edu.unab.statejetpackcompose.viewmodel.DadosViewModel
 
-// Fase 2: Pantalla 'DadosScreen' refactorizada usando componentes sin estado (Stateless)
-// e invocando la lógica de negocio aislada en 'Dado.kt'.
+// Fase 1C: Pantalla 'DadosScreen' vinculada al 'DadosViewModel' mediante la función viewModel().
+// Toda la UI pasa a ser puramente representativa y reactiva al estado provisto por el ViewModel.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DadosScreen(modifier: Modifier = Modifier) {
+fun DadosScreen(
+    modifier: Modifier = Modifier,
+    myViewModel: DadosViewModel = viewModel()
+) {
+    // Obtenemos el estado inmutable desde el ViewModel.
+    val estado = myViewModel.uiState
 
-    // Estado local preservado con rememberSaveable para sobrevivir a la rotación de pantalla.
-    var caraActual by rememberSaveable { mutableIntStateOf(R.drawable.dice_1) }
-    var contadorLanzamientos by rememberSaveable { mutableIntStateOf(0) }
-
-    // Scaffold como contenedor principal de la pantalla con barra superior.
+    // Scaffold como contenedor principal de la pantalla con barra de título.
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "Fase 2 · Dados con Componentes") },
+                title = { Text(text = "Fase 1C · Dados con ViewModel") },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -61,28 +57,25 @@ fun DadosScreen(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // Componente stateless para mostrar la imagen del dado según la cara actual.
-            ImagenDado(imagenResId = caraActual)
+            // Componente stateless para la imagen del dado usando el estado del ViewModel.
+            ImagenDado(imagenResId = estado.caraActual)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Componente stateless para mostrar la cantidad total de lanzamientos.
-            ContadorLanzamientos(contador = contadorLanzamientos)
+            // Componente stateless para el contador usando el estado del ViewModel.
+            ContadorLanzamientos(contador = estado.contadorLanzamientos)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Componente stateless para el botón de lanzamiento.
-            // Al pulsar, se invoca 'lanzarDado()' para obtener el nuevo número y 'imagenDelDado()' para la imagen.
+            // El botón de acción notifica directamente al ViewModel ejecutando 'myViewModel.onLanzar()'.
             BotonLanzar(onLanzar = {
-                val numero = lanzarDado()
-                caraActual = imagenDelDado(numero)
-                contadorLanzamientos++
+                myViewModel.onLanzar()
             })
         }
     }
 }
 
-// Vista previa para Android Studio con el tema aplicado.
+// Vista previa para Android Studio con el tema de la aplicación.
 @Preview(showBackground = true)
 @Composable
 fun DadosScreenPreview() {
