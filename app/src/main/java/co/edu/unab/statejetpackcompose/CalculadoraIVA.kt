@@ -33,9 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import co.edu.unab.statejetpackcompose.ui.theme.StateJetPackComposeTheme
 import kotlin.math.ceil
-
 
 //@Composable
 //@Preview
@@ -80,20 +80,22 @@ import kotlin.math.ceil
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalculadoraIVA(modifier: Modifier = Modifier) {
+fun CalculadoraIVA(modifier: Modifier = Modifier, myViewModel: IvaViewModel = viewModel() ) {
 
     Log.i("my-app", "Creo calculadora IVA")
 
-    var valorInput: String by rememberSaveable { mutableStateOf("") }
-    var porcentajeInput: String by rememberSaveable { mutableStateOf("") }
-    var redondear by remember { mutableStateOf(false) }
+    var estado = myViewModel.uiState
 
-    var valor = valorInput.toDoubleOrNull() ?: 0.0
-    var porcentaje = porcentajeInput.toDoubleOrNull() ?: 0.0
+//    var valorInput: String by rememberSaveable { mutableStateOf("") }
+//    var porcentajeInput: String by rememberSaveable { mutableStateOf("") }
+//    var redondear by remember { mutableStateOf(false) }
 
-    var total =
-        if (redondear) ceil (valor + (valor * porcentaje / 100))
-        else valor + (valor * porcentaje / 100)
+//    var valor = estado.valorInput.toDoubleOrNull() ?: 0.0
+//    var porcentaje = porcentajeInput.toDoubleOrNull() ?: 0.0
+
+//    var total =
+//        if (redondear) ceil (valor + (valor * porcentaje / 100))
+//        else valor + (valor * porcentaje / 100)
 
 
     Scaffold(
@@ -117,19 +119,19 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.Top,
         ) {
             CampoNumerico(
-                value = valorInput,
-                onValueChange = {valorInput=it},
+                value = estado.valorInput,
+                onValueChange = {myViewModel.onValorChange(it)},
                 label = "Valor del producto",
                 prefijo = "$ ",
-                isError = valorInput.isBlank(),
+                isError = estado.valorInput.isBlank(),
             )
             Spacer(modifier = Modifier.height(12.dp))
             CampoNumerico(
-                value = porcentajeInput,
-                onValueChange = {porcentajeInput=it},
+                value = estado.porcentajeInput,
+                onValueChange = {myViewModel.onPorcentajeChange(it)},
                 label = "Porcentaje de IVA",
                 prefijo = "% ",
-                isError = true,
+                isError = estado.porcentajeInput.isBlank(),
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(
@@ -139,8 +141,8 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
             ) {
                 Text(text = "Redondear IVA")
                 Switch(
-                    checked = false,
-                    onCheckedChange = {},
+                    checked = estado.redondear,
+                    onCheckedChange = {myViewModel.onRedondearChange(it)},
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -153,11 +155,11 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                 ) {
-                    Text(text = "alor producto: $ $valor")
-                    Text(text = "IVA: $ $porcentaje")
+                    Text(text = "Valor producto: $ ${estado.total}")
+                    Text(text = "IVA: $ ${estado.porcentaje}")
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Total a pagar: $ $total",
+                        text = "Total a pagar: $ ${estado.total}",
                         fontWeight = FontWeight.Bold,
                     )
                 }
