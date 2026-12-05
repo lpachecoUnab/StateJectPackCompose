@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import co.edu.unab.statejetpackcompose.ui.DadosScreen
 import co.edu.unab.statejetpackcompose.ui.theme.StateJetPackComposeTheme
 
 // MainActivity representa la ventana y el ciclo de vida principal de la aplicación en Android.
@@ -18,7 +19,7 @@ class MainActivity : ComponentActivity() {
         Log.i("my-app", "onCreate: Activity creada id=${hashCode()}")
         setContent {
             StateJetPackComposeTheme {
-                CalculadoraIVA()
+                DadosScreen()
             }
         }
     }
